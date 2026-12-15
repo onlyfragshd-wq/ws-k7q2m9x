@@ -793,8 +793,9 @@ function spend(n){G.points-=n;G.pops.push({v:-n,t:0})}
 function part(o){if(G.parts.length>420)G.parts.shift();G.parts.push(Object.assign({z:0,vx:0,vy:0,vz:0,grav:0,life:.5,sz:.08,add:0},o))}
 function burst(x,y,z,n,tex,sp,o={}){for(let i=0;i<n;i++)part(Object.assign({x,y,z,vx:(rand()-.5)*sp,vy:(rand()-.5)*sp,vz:rand()*sp*.8,grav:5,life:.4+rand()*.5,tex,sz:.06},o))}
 function heal(n){G.hp=Math.min(G.maxhp,G.hp+n)}
-function plist(){const L=[];if(!G)return L;L.push({s:NET.slot,x:G.px,y:G.py,dn:G.dn});if(NET.mode!=='solo')for(const o of G.oth)if(o&&o.live)L.push({s:o.s,x:o.tx,y:o.ty,dn:o.dn});return L}
-function hurt(dmg){if(G.dn||state==='over')return;if(hasP('armor'))dmg*=.85;G.hp-=dmg;G.lastHurt=G.time;G.hurtT=.45;G.face.mode=1;G.face.mt=.5;sfx.hurt();
+const lvlSafe=()=>NET.mode!=='solo'&&!!G&&((state==='lvl'&&performance.now()-(G.lvlAt||0)<15000)||performance.now()-(G.lvlEnd||-9e9)<1200);
+function plist(){const L=[];if(!G)return L;L.push({s:NET.slot,x:G.px,y:G.py,dn:G.dn,lv:lvlSafe()});if(NET.mode!=='solo')for(const o of G.oth)if(o&&o.live)L.push({s:o.s,x:o.tx,y:o.ty,dn:o.dn,lv:o.lv});return L}
+function hurt(dmg){if(G.dn||state==='over'||lvlSafe())return;if(hasP('armor'))dmg*=.85;G.hp-=dmg;G.lastHurt=G.time;G.hurtT=.45;G.face.mode=1;G.face.mt=.5;sfx.hurt();
  if(G.hp<=0){G.hp=0;if(hasP('self')&&!G.selfUsed){G.selfUsed=true;G.dn=1;G.downT=30;G.selfT=3;G.rl=null;sfx.down();msg('TE RIDICI SINGUR...',GOLD,3);return}if(NET.mode==='solo')gameOver();else{G.dn=1;G.downT=30;G.rl=null;sfx.down();msg('AI CAZUT! ASTEAPTA SA FII RIDICAT',RED,3)}}}
 
 /* ---- networking verbs (host applies directly; clients queue in presence) ---- */
@@ -851,9 +852,9 @@ function spawnZ(){const M=G.M,ws=M.windows.filter(w=>M.open.has(w.zone)),w=ws[ra
  const run=rand()<runChance(G.round),hp=zHp(G.round);
  G.zs.push({id:G.zid++,x,y,hp,max:hp,run,spd:run?1.85+rand()*.35:.62+rand()*.22,st:'out',w,tt:0,ct:0,cd:.5,atkA:0,flash:0,anim:rand()*2,v:rand()*3|0,dead:false,dieT:0,gr:1+rand()*5,bk:0,fr:0})}
 function hostDamage(s,n){if(s===NET.slot)hurt(n);else emitEv(['dm',s,n])}
-function updWorld(dt){const M=G.M,P=plist(),alive=P.filter(p=>!p.dn);
+function updWorld(dt){const M=G.M,P=plist(),alive0=P.filter(p=>!p.dn),alive=alive0.filter(p=>!p.lv);
  // all players down
- if(NET.mode!=='solo'&&P.length&&!alive.length&&state!=='over'){NET.ph='o';gameOver();return}
+ if(NET.mode!=='solo'&&P.length&&!alive0.length&&state!=='over'){NET.ph='o';gameOver();return}
  G.flowT-=dt;const cell=(G.py|0)*M.W+(G.px|0);if(G.flowT<=0||cell!==G.flowCell){G.flowT=.3;G.flowCell=cell;computeFlow()}
  const nAlive=G.zs.reduce((a,z)=>a+(z.dead?0:1),0);
  if(G.interT>0){G.interT-=dt;if(G.interT<=0)startRound()}
@@ -1014,7 +1015,7 @@ function pool(){const p=[],nA=Object.keys(G.ab).length,nP=Object.keys(G.pas).len
 function pickN(n){const p=pool(),out=[];const ev=p.find(c=>c.t==='evo');if(ev)out.push(ev);const rest=p.filter(c=>c!==ev);
  while(out.length<n&&rest.length){let r=rand()*rest.reduce((a,c)=>a+c.w,0),i=0;for(;i<rest.length-1;i++){r-=rest[i].w;if(r<=0)break}out.push(rest.splice(i,1)[0])}
  if(!out.length)out.push({t:'heal'},{t:'gold'});return out}
-function openLevel(){state='lvl';for(const k in K)K[k]=false;G.shoot=false;cards=pickN(perk.cards());sel=0;lvlAcc=0;const el=$('cards');el.textContent='';
+function openLevel(){state='lvl';G.lvlAt=performance.now();for(const k in K)K[k]=false;G.shoot=false;cards=pickN(perk.cards());sel=0;lvlAcc=0;const el=$('cards');el.textContent='';
  $('lvlT').textContent='NIVEL '+(G.lvl-G.pending+1)+'!';$('lvlH').textContent=`Alege cu 1–${cards.length} sau cu click`+(NET.mode!=='solo'?' · jocul nu se oprește în co-op!':'');
  cards.forEach((c,i)=>{const b=document.createElement('button');b.className='card'+(c.t==='evo'?' evo':'');const cvs=document.createElement('canvas');cvs.width=32;cvs.height=32;
   let ic,ti,lv,de,ex='';
@@ -1029,7 +1030,7 @@ function setSel(i){sel=(i+cards.length)%cards.length;[...$('cards').children].fo
 function choose(i){const c=cards[i];if(!c||state!=='lvl')return;
  if(c.t==='ab')G.ab[c.k]=(G.ab[c.k]||0)+1;else if(c.t==='pas')G.pas[c.k]=(G.pas[c.k]||0)+1;else if(c.t==='evo'){G.evo[c.k]=true;msg('EVOLUTIE: '+AB[c.k].en,C(200,90,255),3);sfx.evo()}
  else if(c.t==='heal')G.hp=G.maxhp;else G.points+=500;
- G.face.mode=2;G.face.mt=1;G.pending--;if(G.pending>0){openLevel();return}state='play';show(null);if(!locked&&!lockFail)lock()}
+ G.face.mode=2;G.face.mt=1;G.pending--;if(G.pending>0){openLevel();return}state='play';G.lvlEnd=performance.now();show(null);if(!locked&&!lockFail)lock()}
 
 /* ================= LOCAL PLAYER UPDATE ================= */
 function update(dt){G.time+=dt;const M=G.M,act=state==='play';
@@ -1113,7 +1114,7 @@ function render(){const M=G.M,Wm=M.W,t=M.t,zl=M.zl,zf=zoomF(),PL=PL0/zf,TM=TS-1;
    const wy=s.y+(s.f==='N'?-.08:.08);if(wt)SP.push({x:s.x,y:wy,z:zz,h:.86*wt.h/wt.w,w:.86,tex:wt,glow:1});else SP.push({x:s.x,y:s.y,z:zz+.1,h:.22,w:.22,tex:b.st==='ready'?T.orb2:T.orb,add:1});SP.push({x:s.x,y:s.y,z:.42,h:1.1,w:.5,tex:T.beam,add:1})}}
  for(const p of G.projs)SP.push({x:p.x,y:p.y,z:.42,h:.16,w:.16,tex:p.e?T.orb2:T.orb,add:1});
  for(const p of G.shots)SP.push({x:p.x,y:p.y,z:p.z-.08,h:.16,w:.16,tex:p.kind==='ray'?T.orbg:T.rocket,add:p.kind==='ray'?1:0,glow:1});
- for(const[x,y]of G.books)SP.push({x,y,z:.35+.05*Math.sin(G.time*5+x),h:.2,w:.17,tex:T.book,glow:1});
+ for(const[x,y]of G.books)SP.push({x,y,z:.3+.03*Math.sin(G.time*3+x),h:.12,w:.1,tex:T.book,glow:1});
  for(const bo of G.bolts)SP.push({x:bo.x,y:bo.y,z:0,h:2.4,w:.34,tex:T.bolt,add:1});
  for(const p of G.parts)SP.push({x:p.x,y:p.y,z:p.z,h:p.sz*(p.tex.h/p.tex.w),w:p.sz,tex:p.tex,add:p.add,lt:p.add?1:lt(p.x,p.y)});
  for(const s of SP)s.d=(s.x-camX)**2+(s.y-camY)**2;SP.sort((a,b)=>b.d-a.d);
@@ -1261,7 +1262,7 @@ function clientPeers(){if(!GR||NET.mode!=='client')return;const peers=GR.peers()
   for(const e of ev)if(Array.isArray(e)&&e[0]>NET.lastEv){NET.lastEv=e[0];try{applyEv(e)}catch(er){}}const ak=host.presence.ak;if(Array.isArray(ak))NET.aq=NET.aq.filter(a=>a[0]>(+ak[NET.slot]||0))}
  if(w.ph==='o'&&NET.started&&G&&state!=='over')gameOver()}
 function updOther(s,p,by){if(!G)return;let o=G.oth[s];const x=+p.x,y=+p.y;if(!isFinite(x)||!isFinite(y))return;if(!o||!o.live){o=G.oth[s]={s,x,y,tx:x,ty:y,anim:0,live:true,f:p.f,shootT:0}}
- o.nm=typeof p.nm==='string'?p.nm.slice(0,12):'';o.ch=typeof p.ch==='string'&&CHARS.some(c=>c.id===p.ch)?p.ch:CHARS[s%4].id;o.tx=x;o.ty=y;o.dn=+p.dn||0;o.pt=+p.pt||0;o.by=by;o.rk=+p.rk||1;if(p.f!==o.f){o.f=p.f;o.shootT=.15;const d=WP[p.w];if(d)sfx.shot(d,.45*vd(hyp(G.px-x,G.py-y)),x,y)}}
+ o.nm=typeof p.nm==='string'?p.nm.slice(0,12):'';o.ch=typeof p.ch==='string'&&CHARS.some(c=>c.id===p.ch)?p.ch:CHARS[s%4].id;o.tx=x;o.ty=y;o.dn=+p.dn||0;o.pt=+p.pt||0;o.by=by;o.rk=+p.rk||1;o.lv=!!p.lv;if(p.f!==o.f){o.f=p.f;o.shootT=.15;const d=WP[p.w];if(d)sfx.shot(d,.45*vd(hyp(G.px-x,G.py-y)),x,y)}}
 function renderLobby(){$('lbCode').textContent=NET.code;const L=$('lbList');L.textContent='';const host=NET.mode==='host';
  for(let s=0;s<4;s++){const peer=NET.sl[s],r=document.createElement('div');r.className='row';const sp=document.createElement('span'),dot=document.createElement('i');dot.className='dot';dot.style.background=PCOL[s];sp.append(dot);
   if(peer){const mine=s===NET.slot,inf=NET.info[s]||{},chid=mine?(OPT.char||'ion'):(inf.ch||''),rk=mine?chSt(chid).lvl:(+inf.rk||1);if(chid)dot.style.background=chOf(chid).col;sp.append(document.createTextNode((mine?'Tu'+(OPT.nick?' ('+OPT.nick+')':''):(inf.nm||nameOf(inf.by,s)))+(s===0?' · gazdă':'')));const sm=document.createElement('small');sm.textContent=chid?`${chOf(chid).n} · nivel ${rk}`:'alege personajul';sp.append(sm)}
@@ -1279,7 +1280,7 @@ function netPump(){if(!GR)return;const now=Date.now();
   if(NET.hostPeer&&now-NET.hostSeen>6000){leaveRoom();NET=freshNet('solo');if(document.pointerLockElement)document.exitPointerLock();newGame('demo');note('Gazda a ieșit','Jocul co-op s-a încheiat.');return}
   if(!NET.hostPeer&&now-NET.joinT>15000&&state==='lobby'){const n=Math.max(0,(GR.peers().length||1)-1),c=NET.code;leaveRoom();NET=freshNet('solo');note('Jocul nu a fost găsit',n?`Văd ${n} ${n===1?'alt jucător':'alți jucători'} conectați, dar niciunul nu are jocul ${c}. Verifică codul sau cere gazdei să creeze un joc nou.`:`Nu văd pe nimeni conectat în afară de tine. Platforma nu vă pune în aceeași cameră, de obicei pentru că sunteți pe conturi diferite care nu au acces comun. Varianta pentru site-ul tău rezolvă asta.`);return}
   for(const[id,h]of NET.hits){NET.aseq++;NET.aq.push([NET.aseq,'h',id,Math.round(h[0]),h[1]])}NET.hits.clear();if(NET.aq.length>40)NET.aq.splice(0,NET.aq.length-40)}
- const p=G&&NET.started?{x:+G.px.toFixed(2),y:+G.py.toFixed(2),dn:G.dn,w:cur().id,f:G.fireN,pt:G.points|0,rk:chSt(OPT.char||'ion').lvl,nm:OPT.nick||'',ch:OPT.char||'ion'}:{rk:chSt(OPT.char||'ion').lvl,nm:OPT.nick||'',ch:OPT.char||'ion'};
+ const p=G&&NET.started?{x:+G.px.toFixed(2),y:+G.py.toFixed(2),dn:G.dn,w:cur().id,f:G.fireN,pt:G.points|0,rk:chSt(OPT.char||'ion').lvl,nm:OPT.nick||'',ch:OPT.char||'ion',lv:lvlSafe()?1:0}:{rk:chSt(OPT.char||'ion').lvl,nm:OPT.nick||'',ch:OPT.char||'ion'};
  let pres;
  if(NET.mode==='host'){const w=NET.started&&G?snap():{ph:'l',sl:NET.sl,c:NET.code,mp:OPT.map};pres={gc:NET.code,p,w,ev:NET.ev.slice(-28),ak:NET.ack};if(JSON.stringify(pres).length>3900)pres.ev=NET.ev.slice(-8);
   if(now-NET.adT>1000&&ROOM){NET.adT=now;ROOM.presence({g:{c:NET.code,n:NET.sl.filter(Boolean).length,ph:NET.ph,r:G?G.round:0}}).catch(()=>{})}}
