@@ -560,7 +560,7 @@ async function loadArt(){if(!hasArt())return;loadSnd();const L=[];
  for(const id of WIDS)L.push(loadImg(`img/ws/${id}.webp`).then(im=>{if(im)AS.ws[id]=im}));
  L.push(loadImg('img/ui/bar.webp').then(im=>{if(im)AS.ui.bar=im}));
  L.push(loadImg('img/ui/menu.webp').then(im=>{if(im){AS.ui.menu=im;menuBg()}}));
- for(const c of CHARS)L.push(loadImg(`img/ui/menu_${c.id}.webp`).then(im=>{if(im){AS.ui['m_'+c.id]=im;menuBg()}}));
+ for(const c of CHARS)L.push(loadImg(`img/ui/menu_${c.id}.webp?v=3`).then(im=>{if(im){AS.ui['m_'+c.id]=im;menuBg()}}));
  for(const m of MAPS)if(m.art){const a=m.art;AS.mt[a]={};AS.mz[a]=[];AS.mb[a]=[];
   for(const k of['brick','plas','fence','deb','door','fc','fw','fd','ceil','stairs','roof'])L.push(loadImg(`img/${a}/t/${k}.webp`).then(im=>{if(im)AS.mt[a][k]=im}));
   for(let v=0;v<3;v++)L.push(Promise.all([1,2,3,4].map(i=>loadImg(`img/${a}/z/${v}/${i}.webp`))).then(r=>{if(r.every(Boolean))AS.mz[a][v]=r}));
@@ -690,15 +690,15 @@ function rankXP(n){if(!n||!G||G.demo)return;const id=G.ch,c=chOf(id),st=chSt(id)
  while(st.lvl<CMAX&&st.xp>=cNeed(st.lvl)){st.xp-=cNeed(st.lvl);st.lvl++;const un=c.P.find(x=>x[0]===st.lvl);msg(un?norm(c.n.split(' ')[0])+' NIVEL '+st.lvl+': '+norm(un[2]).slice(0,30):norm(c.n.split(' ')[0])+' A AJUNS LA NIVELUL '+st.lvl,GOLD,3.5);sfx.evo()}}
 function saveProf(){try{localStorage.setItem('untoten_prof',JSON.stringify(PROF))}catch(e){}if(!DB||!UID||!dbReady)return;if(profBusy){profDirty=true;return}profBusy=true;
  DB.doc('data/users/'+UID+'/profile').set({...PROF,t:Date.now()}).catch(()=>{}).finally(()=>{profBusy=false;if(profDirty){profDirty=false;saveProf()}})}
-function menuBg(){const c=OPT.char||'ion',u=AS.ui['m_'+c]?`img/ui/menu_${c}.webp`:AS.ui.menu?'img/ui/menu.webp':null;
+function menuBg(){const c=OPT.char||'ion',u=AS.ui['m_'+c]?`img/ui/menu_${c}.webp?v=3`:AS.ui.menu?'img/ui/menu.webp':null;
  if(u)for(const id of['menu','coop','lobby','prof','maps','opts','over'])$(id).style.background=`linear-gradient(90deg,rgba(8,3,2,.15),rgba(8,3,2,.55) 45%,rgba(8,3,2,.8)),url(${u}) left center/cover`;
  menuFace('t0');const F=AS.face[c];$('mFace').hidden=true;if(F&&F.t0){$('mfImg').src=`img/face/${c}/t0.webp`;$('mfName').textContent=chOf(c).n.split(' ')[0].toUpperCase()}}
 {const SEQ=['t0','l','t0','t0','r','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`;menuFace(k)},2400)}
 /* the menu picture's own face moves too: the portrait face is laid over it, matched in place */
-const MFP={ion:[171.34,76.74,66.72,32.21],viktor:[187.49,103.17,65.41,31.58],hans:[189.24,91.64,63.12,30.47],kenji:[165.78,91.35,54.64,26.38]},EYEP={};
-for(const c in MFP)for(const k of['t0','l','r']){const im=new Image();im.src=`img/ui/eyes_${c}_${k}.webp`;EYEP[c+k]=im}
+const MFP={ion:[171.34,76.74,66.72,32.21],kenji:[165.78,91.35,54.64,26.38]},EYEP={};
+for(const c in MFP)for(const k of['t0','l','r']){const im=new Image();im.src=`img/ui/eyes_${c}_${k}.webp?v=3`;EYEP[c+k]=im}
 /* only the eyes of the menu picture move: a matched patch with the eyes looking left / ahead / right */
-function menuFace(k){const c=OPT.char||'ion',P=MFP[c],o=$('mOv');if(!hasArt()||!P||!AS.ui['m_'+c]){o.hidden=true;return}if(!['t0','l','r'].includes(k))k='t0';o.src=`img/ui/eyes_${c}_${k}.webp`;o.hidden=false;menuFacePos()}
+function menuFace(k){const c=OPT.char||'ion',P=MFP[c],o=$('mOv');if(!hasArt()||!P||!AS.ui['m_'+c]){o.hidden=true;return}if(!['t0','l','r'].includes(k))k='t0';o.src=`img/ui/eyes_${c}_${k}.webp?v=3`;o.hidden=false;menuFacePos()}
 function menuFacePos(){const c=OPT.char||'ion',P=MFP[c],o=$('mOv'),el=$('menu');if(!P||o.hidden)return;const Wd=el.clientWidth,Hd=el.clientHeight;if(!Wd)return;const sc=Math.max(Wd/1280,Hd/720),oy=(Hd-720*sc)/2;
  o.style.left=(P[0]*sc)+'px';o.style.top=(oy+P[1]*sc)+'px';o.style.width=(P[2]*sc)+'px';o.style.height=(P[3]*sc)+'px';const xf=(P[0]+P[2]/2)*sc/Wd,a=xf<.45?.15+.4*xf/.45:.55;o.style.filter=`brightness(${(1-a).toFixed(3)})`}
 addEventListener('resize',()=>setTimeout(menuFacePos,50));
