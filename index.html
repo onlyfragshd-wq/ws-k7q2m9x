@@ -62,7 +62,7 @@ h3{margin:8px 0 2px;font-size:24px;font-weight:400;color:var(--gold)}
 .bar{height:8px;background:#2a1a12;border:1px solid var(--edge);width:min(300px,80%);margin:0 auto 6px}.bar i{display:block;height:100%;width:0;background:#4a90ff}
 </style>
 <div id="menu" class="ov on">
-<canvas id="mOv" width="160" height="160" hidden></canvas>
+<img id="mOv" alt="" hidden>
 <div id="mFace" hidden><img id="mfImg" alt=""><span id="mfName"></span></div>
 <h1>UNTOTEN<br>SURVIVORS</h1>
 <p class="rk" id="mRank"></p><div class="bar"><i id="mBar"></i></div>
@@ -693,14 +693,14 @@ function saveProf(){try{localStorage.setItem('untoten_prof',JSON.stringify(PROF)
 function menuBg(){const c=OPT.char||'ion',u=AS.ui['m_'+c]?`img/ui/menu_${c}.webp`:AS.ui.menu?'img/ui/menu.webp':null;
  if(u)for(const id of['menu','coop','lobby','prof','maps','opts','over'])$(id).style.background=`linear-gradient(90deg,rgba(8,3,2,.15),rgba(8,3,2,.55) 45%,rgba(8,3,2,.8)),url(${u}) left center/cover`;
  menuFace('t0');const F=AS.face[c];$('mFace').hidden=true;if(F&&F.t0){$('mfImg').src=`img/face/${c}/t0.webp`;$('mfName').textContent=chOf(c).n.split(' ')[0].toUpperCase()}}
-{const SEQ=['t0','l','t0','r','g','t0','o','t1','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`;menuFace(k)},2400)}
+{const SEQ=['t0','l','t0','t0','r','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`;menuFace(k)},2400)}
 /* the menu picture's own face moves too: the portrait face is laid over it, matched in place */
-const MFP={ion:[204.7,119.3,.5752],viktor:[220.2,144.9,.5639],hans:[220.8,131.9,.5441],kenji:[193.1,126.2,.471]};
-function menuFace(k){const c=OPT.char||'ion',F=AS.face[c],P=MFP[c],o=$('mOv'),im=F&&(F[k]||F.t0);if(!im||!P||!AS.ui['m_'+c]){o.hidden=true;return}o.hidden=false;
- const g=o.getContext('2d'),q=im.width/240;g.globalCompositeOperation='source-over';g.clearRect(0,0,160,160);g.drawImage(im,40*q,80*q,160*q,160*q,0,0,160,160);
- g.globalCompositeOperation='destination-in';g.save();g.translate(80,80);const gr=g.createRadialGradient(0,0,62,0,0,77);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(-80,-80,160,160);g.restore();g.globalCompositeOperation='source-over';menuFacePos()}
-function menuFacePos(){const c=OPT.char||'ion',P=MFP[c],o=$('mOv'),el=$('menu');if(!P||o.hidden)return;const Wd=el.clientWidth,Hd=el.clientHeight;if(!Wd)return;const sc=Math.max(Wd/1280,Hd/720),oy=(Hd-720*sc)/2,s=P[2]*sc;
- o.style.left=(P[0]*sc-80*s)+'px';o.style.top=(oy+(P[1]-12*P[2])*sc-80*s)+'px';o.style.width=(160*s)+'px';o.style.height=(160*s)+'px';const xf=P[0]*sc/Wd,a=xf<.45?.15+.4*xf/.45:.55;o.style.filter=`brightness(${(.92*(1-a)).toFixed(3)})`}
+const MFP={ion:[171.34,76.74,66.72,32.21],viktor:[187.49,103.17,65.41,31.58],hans:[189.24,91.64,63.12,30.47],kenji:[165.78,91.35,54.64,26.38]},EYEP={};
+for(const c in MFP)for(const k of['t0','l','r']){const im=new Image();im.src=`img/ui/eyes_${c}_${k}.webp`;EYEP[c+k]=im}
+/* only the eyes of the menu picture move: a matched patch with the eyes looking left / ahead / right */
+function menuFace(k){const c=OPT.char||'ion',P=MFP[c],o=$('mOv');if(!hasArt()||!P||!AS.ui['m_'+c]){o.hidden=true;return}if(!['t0','l','r'].includes(k))k='t0';o.src=`img/ui/eyes_${c}_${k}.webp`;o.hidden=false;menuFacePos()}
+function menuFacePos(){const c=OPT.char||'ion',P=MFP[c],o=$('mOv'),el=$('menu');if(!P||o.hidden)return;const Wd=el.clientWidth,Hd=el.clientHeight;if(!Wd)return;const sc=Math.max(Wd/1280,Hd/720),oy=(Hd-720*sc)/2;
+ o.style.left=(P[0]*sc)+'px';o.style.top=(oy+P[1]*sc)+'px';o.style.width=(P[2]*sc)+'px';o.style.height=(P[3]*sc)+'px';const xf=(P[0]+P[2]/2)*sc/Wd,a=xf<.45?.15+.4*xf/.45:.55;o.style.filter=`brightness(${(1-a).toFixed(3)})`}
 addEventListener('resize',()=>setTimeout(menuFacePos,50));
 function showRank(){menuBg();const c=chOf(OPT.char||'ion'),st=chSt(c.id);$('mRank').textContent=`${c.n} · nivel ${st.lvl}`;$('mBar').style.width=(st.lvl>=CMAX?100:Math.min(100,st.xp/cNeed(st.lvl)*100))+'%';
  const L=$('chList');L.textContent='';
