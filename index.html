@@ -432,7 +432,9 @@ function buildTex(){seed=7;const TX=MAPART&&AS.mt[MAPART]?Object.assign({},AS.te
  T.knife=mk(48,48,null,g=>{g.save();g.translate(30,32);g.rotate(-.8);pt(g,-2,-26,5,24,['#8a8a96','#f4f4fa','#6a6a76']);pt(g,-1,-29,3,3,MT2);pt(g,-5,-2,11,3,MT2);pt(g,-2,1,5,10,WD2);g.restore();pt(g,24,34,18,12,SKN);pt(g,30,40,20,10,SLV)},S);
  T.flash=mk(24,24,null,g=>{g.fillStyle='#ff8020';g.beginPath();for(let i=0;i<10;i++){const a=i/10*6.283,r=i%2?5:11;g.lineTo(12+Math.cos(a)*r,12+Math.sin(a)*r)}g.fill();g.fillStyle='#ffe080';g.beginPath();g.arc(12,12,5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(12,12,2.5,0,7);g.fill()},S);
  T.flashg=mk(24,24,null,g=>{g.fillStyle='#20c040';g.beginPath();g.arc(12,12,9,0,7);g.fill();g.fillStyle='#c0ffc0';g.beginPath();g.arc(12,12,4,0,7);g.fill()},S);
- T.icon={};for(const k in ICOND)T.icon[k]=ss(16,16,ICOND[k]);VMC.clear()}
+ T.icon={};for(const k in ICOND)T.icon[k]=ss(16,16,ICOND[k]);
+ /* generated ability art (img/fx) replaces the drawn placeholders when it is there */
+ for(const k of FXK){const im=AS.fx[k];if(!im)continue;if(k.startsWith('icon_')){const id=k.slice(5);if(T.icon[id])T.icon[id]=imgTex(im,64,64)}else T[k]=imgTex(im,im.width,im.height)}VMC.clear()}
 const ICOND={
  aura:g=>{g.strokeStyle='#ff7a10';g.lineWidth=3;g.beginPath();g.arc(8,8,5.5,0,7);g.stroke();fr(g,7,7,2,2,'#ffe060');fr(g,3,1,2,3,'#ffb020');fr(g,11,1,2,3,'#ffb020')},
  whip:g=>{g.strokeStyle='#d8d8e0';g.lineWidth=3;g.beginPath();g.moveTo(4,12);g.lineTo(14,2);g.stroke();fr(g,1,11,6,2,'#7a5230');fr(g,2,13,2,3,'#5a3418')},
@@ -541,7 +543,8 @@ function buildMap(def){const Wm=def.w,Hm=def.h,N=Wm*Hm,M={def,W:Wm,H:Hm,t:new Ui
 function wbTex(wb){const m=WP[wb.w].m,k=wb.base+':'+m;if(!T.wb[k])T.wb[k]=chalkTex(T[wb.base],CHALK[m]||'ar');return T.wb[k]}
 
 /* ================= GENERATED ART (img/ folder on the hosted site) ================= */
-let MAPART='';const AS={mt:{},mz:{},mb:{},w:{},z:[],dog:null,boss:[],tex:{},ch:{},chb:{},face:{},ui:{},box:{},pap:{},ws:{}},WIMG=new Map(),FACEK=['t0','t1','t2','t3','l','r','o','g','d'];
+const FXK=['fire','fire2','blue','toxic','gold','orb','orb2','orbg','bolt','book',...['aura','whip','wand','water','book','bolt','speed','power','magnet','regen','ammo','reload'].map(k=>'icon_'+k)];
+let MAPART='';const AS={fx:{},mt:{},mz:{},mb:{},w:{},z:[],dog:null,boss:[],tex:{},ch:{},chb:{},face:{},ui:{},box:{},pap:{},ws:{}},WIMG=new Map(),FACEK=['t0','t1','t2','t3','l','r','o','g','d'];
 const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 const hasArt=()=>location.protocol.startsWith('http')&&!(window.claude&&window.claude.use);
 function imgTex(im,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));let src=im,sw=im.width,sh=im.height;
@@ -561,6 +564,7 @@ async function loadArt(){if(!hasArt())return;loadSnd();const L=[];
  L.push(loadImg('img/ui/bar.webp').then(im=>{if(im)AS.ui.bar=im}));
  L.push(loadImg('img/ui/menu.webp').then(im=>{if(im){AS.ui.menu=im;menuBg()}}));
  for(const c of CHARS)L.push(loadImg(`img/ui/menu_${c.id}.webp?v=3`).then(im=>{if(im){AS.ui['m_'+c.id]=im;menuBg()}}));
+ for(const k of FXK)L.push(loadImg(`img/fx/${k}.webp`).then(im=>{if(im)AS.fx[k]=im}));
  for(const m of MAPS)if(m.art){const a=m.art;AS.mt[a]={};AS.mz[a]=[];AS.mb[a]=[];
   for(const k of['brick','plas','fence','deb','door','fc','fw','fd','ceil','stairs','roof'])L.push(loadImg(`img/${a}/t/${k}.webp`).then(im=>{if(im)AS.mt[a][k]=im}));
   for(let v=0;v<3;v++)L.push(Promise.all([1,2,3,4].map(i=>loadImg(`img/${a}/z/${v}/${i}.webp`))).then(r=>{if(r.every(Boolean))AS.mz[a][v]=r}));
