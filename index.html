@@ -19,8 +19,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:22px/1
 #npop.on{transform:none}#npop i{display:block;font-style:normal;font-size:12px;letter-spacing:2px;color:#e0a040}#npop b{display:block;font-size:22px;color:#fff}#npop span{display:block;font-size:15px;color:#c8b090}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;text-align:center;padding:12px;background:rgba(8,3,2,.66);overflow:auto}
 .ov.on{display:flex}
-#mOv{position:absolute;pointer-events:none;z-index:0}
-#mFace{position:absolute;left:14px;bottom:14px;width:clamp(70px,11vw,118px);background:#0c0806;border:3px solid #7a5434;box-shadow:0 0 0 2px #1a0e08,0 6px 18px #000c;text-align:center}
+#mRow{display:contents}#mRow .keys{position:absolute;right:12px;bottom:8px;margin:0;text-align:right;max-width:min(300px,28%);font-size:clamp(11px,1.3vw,14px);opacity:.75}
+#mFace{flex:none;margin-top:8px;width:clamp(64px,calc(45vh - 205px),150px);background:#0c0806;border:3px solid #7a5434;box-shadow:0 0 0 2px #1a0e08,0 6px 18px #000c;text-align:center}
 #mFace img{display:block;width:100%;aspect-ratio:48/58;object-fit:cover;image-rendering:auto}
 #mFace span{display:block;font-size:16px;color:#e6b432;padding:1px 0 2px;letter-spacing:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -62,8 +62,6 @@ h3{margin:8px 0 2px;font-size:24px;font-weight:400;color:var(--gold)}
 .bar{height:8px;background:#2a1a12;border:1px solid var(--edge);width:min(300px,80%);margin:0 auto 6px}.bar i{display:block;height:100%;width:0;background:#4a90ff}
 </style>
 <div id="menu" class="ov on">
-<img id="mOv" alt="" hidden>
-<div id="mFace" hidden><img id="mfImg" alt=""><span id="mfName"></span></div>
 <h1>UNTOTEN<br>SURVIVORS</h1>
 <p class="rk" id="mRank"></p><div class="bar"><i id="mBar"></i></div>
 <button class="b" id="bStart">SOLO</button>
@@ -72,7 +70,8 @@ h3{margin:8px 0 2px;font-size:24px;font-weight:400;color:var(--gold)}
 <button class="b" id="bMaps">SELECTARE HARTĂ</button>
 <button class="b" id="bOpt">OPȚIUNI</button>
 <button class="b" id="bExit">IEȘIRE</button>
-<p class="keys">WASD · mouse · click stânga: foc · click dreapta: țintire / lunetă · R reîncărcare · E interacțiune (ține apăsat la ferestre și ca să ridici un coechipier) · V cuțit · 1/2/3, Q sau rotița: arme · Shift sprint · Esc pauză</p>
+<div id="mRow"><div id="mFace" hidden><img id="mfImg" alt=""><span id="mfName"></span></div>
+<p class="keys">WASD · mouse · click stânga: foc · click dreapta: țintire / lunetă · R reîncărcare · E interacțiune (ține apăsat la ferestre și ca să ridici un coechipier) · V cuțit · 1/2/3, Q sau rotița: arme · Shift sprint · Esc pauză</p></div>
 </div>
 
 <style>
@@ -696,16 +695,10 @@ function saveProf(){try{localStorage.setItem('untoten_prof',JSON.stringify(PROF)
  DB.doc('data/users/'+UID+'/profile').set({...PROF,t:Date.now()}).catch(()=>{}).finally(()=>{profBusy=false;if(profDirty){profDirty=false;saveProf()}})}
 function menuBg(){const c=OPT.char||'ion',u=AS.ui['m_'+c]?`img/ui/menu_${c}.webp?v=3`:AS.ui.menu?'img/ui/menu.webp':null;
  if(u)for(const id of['menu','coop','lobby','prof','maps','opts','over'])$(id).style.background=`linear-gradient(90deg,rgba(8,3,2,.15),rgba(8,3,2,.55) 45%,rgba(8,3,2,.8)),url(${u}) left center/cover`;
- menuFace('t0');const F=AS.face[c];$('mFace').hidden=true;if(F&&F.t0){$('mfImg').src=`img/face/${c}/t0.webp`;$('mfName').textContent=chOf(c).n.split(' ')[0].toUpperCase()}}
-{const SEQ=['t0','l','t0','t0','r','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`;menuFace(k)},2400)}
+ const F=AS.face[c];$('mFace').hidden=!(F&&F.t0);if(F&&F.t0){$('mfImg').src=`img/face/${c}/t0.webp`;$('mfName').textContent=chOf(c).n.split(' ')[0].toUpperCase()}}
+{const SEQ=['t0','l','t0','r','g','t0','o','t1','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`},2400)}
 /* the menu picture's own face moves too: the portrait face is laid over it, matched in place */
-const MFP={ion:[171.34,76.74,66.72,32.21],kenji:[165.78,91.35,54.64,26.38]},EYEP={};
-for(const c in MFP)for(const k of['t0','l','r']){const im=new Image();im.src=`img/ui/eyes_${c}_${k}.webp?v=3`;EYEP[c+k]=im}
-/* only the eyes of the menu picture move: a matched patch with the eyes looking left / ahead / right */
-function menuFace(k){const c=OPT.char||'ion',P=MFP[c],o=$('mOv');if(!hasArt()||!P||!AS.ui['m_'+c]){o.hidden=true;return}if(!['t0','l','r'].includes(k))k='t0';o.src=`img/ui/eyes_${c}_${k}.webp?v=3`;o.hidden=false;menuFacePos()}
-function menuFacePos(){const c=OPT.char||'ion',P=MFP[c],o=$('mOv'),el=$('menu');if(!P||o.hidden)return;const Wd=el.clientWidth,Hd=el.clientHeight;if(!Wd)return;const sc=Math.max(Wd/1280,Hd/720),oy=(Hd-720*sc)/2;
- o.style.left=(P[0]*sc)+'px';o.style.top=(oy+P[1]*sc)+'px';o.style.width=(P[2]*sc)+'px';o.style.height=(P[3]*sc)+'px';const xf=(P[0]+P[2]/2)*sc/Wd,a=xf<.45?.15+.4*xf/.45:.55;o.style.filter=`brightness(${(1-a).toFixed(3)})`}
-addEventListener('resize',()=>setTimeout(menuFacePos,50));
+
 function showRank(){menuBg();const c=chOf(OPT.char||'ion'),st=chSt(c.id);$('mRank').textContent=`${c.n} · nivel ${st.lvl}`;$('mBar').style.width=(st.lvl>=CMAX?100:Math.min(100,st.xp/cNeed(st.lvl)*100))+'%';
  const L=$('chList');L.textContent='';
  for(const ch of CHARS){const s_=chSt(ch.id),card=document.createElement('div');card.className='ch'+(ch.id===(OPT.char||'ion')?' on':'');
@@ -1215,7 +1208,7 @@ function hud(){const cx=BW/2,cy=BVH/2,w=cur(),dW=WP[w.id];
 
 /* ================= FLOW ================= */
 const ovs=['menu','coop','lobby','prof','maps','opts','lvl','pause','over','exit','note'];
-function show(id){for(const o of ovs)$(o).classList.toggle('on',o===id);if(id==='menu')requestAnimationFrame(menuFacePos)}
+function show(id){for(const o of ovs)$(o).classList.toggle('on',o===id)}
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFail=true})}catch(e){lockFail=true}}
 function startSolo(){ain();MUS.next();NET=freshNet('solo');newGame('solo');FX.clear();FX.curtain();G.interT=G.pending?6:2.5;state='play';show(null);lock()}
 function toMenu(){FX.clear();leaveRoom();if(document.pointerLockElement)document.exitPointerLock();NET=freshNet('solo');newGame('demo');state='menu';show('menu');showRank()}
