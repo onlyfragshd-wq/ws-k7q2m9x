@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:22px/1
 #npop.on{transform:none}#npop i{display:block;font-style:normal;font-size:12px;letter-spacing:2px;color:#e0a040}#npop b{display:block;font-size:22px;color:#fff}#npop span{display:block;font-size:15px;color:#c8b090}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;text-align:center;padding:12px;background:rgba(8,3,2,.66);overflow:auto}
 .ov.on{display:flex}
+#mOv{position:absolute;pointer-events:none;z-index:0}
 #mFace{position:absolute;left:14px;bottom:14px;width:clamp(70px,11vw,118px);background:#0c0806;border:3px solid #7a5434;box-shadow:0 0 0 2px #1a0e08,0 6px 18px #000c;text-align:center}
 #mFace img{display:block;width:100%;aspect-ratio:48/58;object-fit:cover;image-rendering:auto}
 #mFace span{display:block;font-size:16px;color:#e6b432;padding:1px 0 2px;letter-spacing:1px}
@@ -61,6 +62,7 @@ h3{margin:8px 0 2px;font-size:24px;font-weight:400;color:var(--gold)}
 .bar{height:8px;background:#2a1a12;border:1px solid var(--edge);width:min(300px,80%);margin:0 auto 6px}.bar i{display:block;height:100%;width:0;background:#4a90ff}
 </style>
 <div id="menu" class="ov on">
+<canvas id="mOv" width="148" height="132" hidden></canvas>
 <div id="mFace" hidden><img id="mfImg" alt=""><span id="mfName"></span></div>
 <h1>UNTOTEN<br>SURVIVORS</h1>
 <p class="rk" id="mRank"></p><div class="bar"><i id="mBar"></i></div>
@@ -690,8 +692,16 @@ function saveProf(){try{localStorage.setItem('untoten_prof',JSON.stringify(PROF)
  DB.doc('data/users/'+UID+'/profile').set({...PROF,t:Date.now()}).catch(()=>{}).finally(()=>{profBusy=false;if(profDirty){profDirty=false;saveProf()}})}
 function menuBg(){const c=OPT.char||'ion',u=AS.ui['m_'+c]?`img/ui/menu_${c}.webp`:AS.ui.menu?'img/ui/menu.webp':null;
  if(u)for(const id of['menu','coop','lobby','prof','maps','opts','over'])$(id).style.background=`linear-gradient(90deg,rgba(8,3,2,.15),rgba(8,3,2,.55) 45%,rgba(8,3,2,.8)),url(${u}) left center/cover`;
- const F=AS.face[c];$('mFace').hidden=!(F&&F.t0);if(F&&F.t0){$('mfImg').src=`img/face/${c}/t0.webp`;$('mfName').textContent=chOf(c).n.split(' ')[0].toUpperCase()}}
-{const SEQ=['t0','l','t0','r','g','t0','o','t1','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`},2400)}
+ menuFace('t0');const F=AS.face[c];$('mFace').hidden=!(F&&F.t0);if(F&&F.t0){$('mfImg').src=`img/face/${c}/t0.webp`;$('mfName').textContent=chOf(c).n.split(' ')[0].toUpperCase()}}
+{const SEQ=['t0','l','t0','r','g','t0','o','t1','t0'];let i=0;setInterval(()=>{if(state!=='menu')return;const c=OPT.char||'ion',F=AS.face[c];if(!F)return;i=(i+1)%SEQ.length;let k=SEQ[i];if(!F[k])k='t0';$('mfImg').src=`img/face/${c}/${k}.webp`;menuFace(k)},2400)}
+/* the menu picture's own face moves too: the portrait face is laid over it, matched in place */
+const MFP={ion:[204.7,119.3,.5752],viktor:[220.2,144.9,.5639],hans:[220.8,131.9,.5441],kenji:[193.1,126.2,.471]};
+function menuFace(k){const c=OPT.char||'ion',F=AS.face[c],P=MFP[c],o=$('mOv'),im=F&&(F[k]||F.t0);if(!im||!P||!AS.ui['m_'+c]){o.hidden=true;return}o.hidden=false;
+ const g=o.getContext('2d'),q=im.width/240;g.globalCompositeOperation='source-over';g.clearRect(0,0,148,132);g.drawImage(im,46*q,106*q,148*q,132*q,0,0,148,132);
+ g.globalCompositeOperation='destination-in';g.save();g.translate(74,66);g.scale(1,66/74);const gr=g.createRadialGradient(0,0,44,0,0,70);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(-74,-74,148,148);g.restore();g.globalCompositeOperation='source-over';menuFacePos()}
+function menuFacePos(){const c=OPT.char||'ion',P=MFP[c],o=$('mOv'),el=$('menu');if(!P||o.hidden)return;const Wd=el.clientWidth,Hd=el.clientHeight;if(!Wd)return;const sc=Math.max(Wd/1280,Hd/720),oy=(Hd-720*sc)/2,s=P[2]*sc;
+ o.style.left=(P[0]*sc-74*s)+'px';o.style.top=(oy+P[1]*sc-66*s)+'px';o.style.width=(148*s)+'px';o.style.height=(132*s)+'px';const xf=P[0]*sc/Wd,a=xf<.45?.15+.4*xf/.45:.55;o.style.filter=`brightness(${(.92*(1-a)).toFixed(3)})`}
+addEventListener('resize',()=>setTimeout(menuFacePos,50));
 function showRank(){menuBg();const c=chOf(OPT.char||'ion'),st=chSt(c.id);$('mRank').textContent=`${c.n} · nivel ${st.lvl}`;$('mBar').style.width=(st.lvl>=CMAX?100:Math.min(100,st.xp/cNeed(st.lvl)*100))+'%';
  const L=$('chList');L.textContent='';
  for(const ch of CHARS){const s_=chSt(ch.id),card=document.createElement('div');card.className='ch'+(ch.id===(OPT.char||'ion')?' on':'');
@@ -1122,7 +1132,7 @@ function render(){const M=G.M,Wm=M.W,t=M.t,zl=M.zl,zf=zoomF(),PL=PL0/zf,TM=TS-1;
     if(s.add)buf[o]=addc(buf[o],c);else if(s.fl)buf[o]=mixc(sh(c,f),0xffffffff,.6);else buf[o]=sh(c,f)}}}
  if(G.demo)return;
  for(const[x,y,o,d]of tags){if(d>12)continue;const col=C(...[0,1,2].map(i=>parseInt(chOf(o.ch).col.slice(1+i*2,3+i*2),16)));txtC(o.dn?hudName(o)+' JOS!':hudName(o),x/S,y/S-10,o.dn?RED:col)}
- if(G.slashT>0){const p=1-G.slashT/.2,col=G.slashE?C(255,40,60):C(255,240,220);for(let i=0;i<=160;i++){const t_=i/160;if(t_>p)break;const x=(W*.12+t_*W*.76)|0,y=(hz+(16-Math.sin(t_*Math.PI)*42)*S)|0,th=((Math.sin(t_*Math.PI)*4+1)*S)|0;for(let k=0;k<th;k++)for(let q=0;q<2*S;q++){const xx=x+q,yy=y+k;if(xx<W&&yy>=0&&yy<VH)buf[yy*W+xx]=addc(buf[yy*W+xx],sh(col,.5+.5*t_))}}}
+ if(G.slashT>0){const p=1-G.slashT/.2,fade=Math.min(1,G.slashT/.08),col=G.slashE?C(255,60,70):C(235,225,210);const NS=(W*.36)|0;for(let i=0;i<=NS;i++){const t_=i/NS;if(t_>p)break;const x=(W*.6+t_*W*.36)|0,y=(VH-(7+Math.sin(t_*Math.PI)*16)*S)|0,th=Math.max(1,((Math.sin(t_*Math.PI)*1.5+.5)*S)|0),k_=(.12+.18*t_)*fade;for(let k=0;k<th;k++)for(let q=0;q<S;q++){const xx=x+q,yy=y+k;if(xx<W&&yy>=0&&yy<VH)buf[yy*W+xx]=addc(buf[yy*W+xx],sh(col,k_))}}}
  const w=cur(),d=WP[w.id],scoped=d.scope&&G.ads>.6;
  const IM=scoped||G.dn===2||G.papT>0?null:wImgs(w.id);
  if(IM){const fa=G.rl&&G.rl.i>=0?G.rl.f[G.rl.i]:G.cyc&&G.cyc.i>=0?G.cyc.f[G.cyc.i]:null,fr_=fa?(fa.fr||1):(G.flashT>0&&d.mode!=='flame'?2:1),V=papV(IM[fr_-1],w),li=(.6+.4*Math.min(1,lt(G.px,G.py))*BR+(G.flashT>0?.25:0))*(w.pap?1+.12*Math.sin(G.time*5):1);
@@ -1201,7 +1211,7 @@ function hud(){const cx=BW/2,cy=BVH/2,w=cur(),dW=WP[w.id];
 
 /* ================= FLOW ================= */
 const ovs=['menu','coop','lobby','prof','maps','opts','lvl','pause','over','exit','note'];
-function show(id){for(const o of ovs)$(o).classList.toggle('on',o===id)}
+function show(id){for(const o of ovs)$(o).classList.toggle('on',o===id);if(id==='menu')requestAnimationFrame(menuFacePos)}
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFail=true})}catch(e){lockFail=true}}
 function startSolo(){ain();MUS.next();NET=freshNet('solo');newGame('solo');FX.clear();FX.curtain();G.interT=G.pending?6:2.5;state='play';show(null);lock()}
 function toMenu(){FX.clear();leaveRoom();if(document.pointerLockElement)document.exitPointerLock();NET=freshNet('solo');newGame('demo');state='menu';show('menu');showRank()}
