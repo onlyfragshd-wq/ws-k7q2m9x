@@ -15,6 +15,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:22px/1
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1a0c08,#050303 70%)}
 #stage{position:relative;box-shadow:0 0 0 3px #2a1810,0 0 60px #000}
 #c{display:block;width:100%;height:100%;cursor:crosshair}
+#npop{position:absolute;right:14px;top:22%;z-index:30;padding:8px 14px 8px 12px;background:linear-gradient(90deg,rgba(20,8,4,.92),rgba(60,14,6,.92));border:2px solid #c8902a;border-right:6px solid #e04a1a;color:#f3e2c0;font-family:inherit;transform:translateX(130%);transition:transform .45s ease;pointer-events:none;text-align:right;box-shadow:0 0 14px rgba(0,0,0,.7)}
+#npop.on{transform:none}#npop i{display:block;font-style:normal;font-size:12px;letter-spacing:2px;color:#e0a040}#npop b{display:block;font-size:22px;color:#fff}#npop span{display:block;font-size:15px;color:#c8b090}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;text-align:center;padding:12px;background:rgba(8,3,2,.66);overflow:auto}
 .ov.on{display:flex}
 #mFace{position:absolute;left:14px;bottom:14px;width:clamp(70px,11vw,118px);background:#0c0806;border:3px solid #7a5434;box-shadow:0 0 0 2px #1a0e08,0 6px 18px #000c;text-align:center}
@@ -42,7 +44,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:22px/1
  document.getElementById('gateBtn').onclick=()=>tryK(document.getElementById('gateIn').value.trim());
  document.getElementById('gateIn').onkeydown=e=>{if(e.key==='Enter')tryK(e.target.value.trim())}})();
 </script>
-<div id="wrap"><div id="stage">
+<div id="wrap"><div id="stage"><div id="npop"><i>♪ ACUM CÂNTĂ</i><b id="npT"></b><span>Vaerin</span></div>
 <canvas id="c" width="640" height="400"></canvas>
 
 <style>
@@ -105,6 +107,8 @@ claude-share,claude-people{display:inline-flex}
 <div class="list" id="lbList"></div>
 <p class="sub" style="margin:8px 0 0">Personajul tău</p>
 <div class="line" id="lbChars"></div>
+<p class="sub" style="margin:8px 0 0" id="lbMapT">Harta</p>
+<div class="line" id="lbMaps"></div>
 <button class="b" id="bGo">PORNEȘTE JOCUL</button>
 <button class="b" id="bLeave">IEȘI DIN JOC</button>
 </div>
@@ -158,7 +162,8 @@ claude-share,claude-people{display:inline-flex}
 <h2>OPȚIUNI</h2>
 <label class="opt">Grafică<select id="oQ"><option value="1">Retro · 320×200 pixelat</option><option value="2">HD · 640×400</option><option value="3">Ultra · 960×600</option></select><b></b></label>
 <label class="opt">Sensibilitate mouse<input id="oSens" type="range" min="0.3" max="3" step="0.1"><b id="vSens"></b></label>
-<label class="opt">Volum<input id="oVol" type="range" min="0" max="1" step="0.05"><b id="vVol"></b></label>
+<label class="opt">Volum efecte<input id="oVol" type="range" min="0" max="1" step="0.05"><b id="vVol"></b></label>
+<label class="opt">Volum muzică<input id="oMus" type="range" min="0" max="1" step="0.05"><b id="vMus"></b></label>
 <p class="keys">Retro păstrează pixelii mari ca în Doom. HD și Ultra randează de 2 sau 3 ori mai fin, cu texturi mai detaliate și margini netezite. Ultra cere un calculator mai puternic.</p>
 <button class="b" data-back>ÎNAPOI</button>
 </div>
@@ -560,7 +565,7 @@ function wImgs(id){const a=AS.w[id];if(!Array.isArray(a))return null;let t=WIMG.
  t={S,f,noFire:!a[1]};WIMG.set(id,t);return f}
 
 /* ================= OPTIONS & QUALITY ================= */
-let OPT={sens:1,vol:.6,q:2,char:'ion',nick:'',map:'nacht'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('untoten_opts')||'{}'))}catch(e){}
+let OPT={sens:1,vol:.6,q:2,char:'ion',nick:'',map:'nacht',mus:.5};try{Object.assign(OPT,JSON.parse(localStorage.getItem('untoten_opts')||'{}'))}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('untoten_opts',JSON.stringify(OPT))}catch(e){}};
 function setQuality(q){S=clamp(q|0,1,3);W=BW*S;H=BH*S;VH=BVH*S;TS=S>=2?128:64;SS=S>=2?2:1;cv.width=W;cv.height=H;img=ctx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);
  zbuf=new Float32Array(W);cbD=[0,1,2].map(()=>new Float32Array(W));cbY=cbD.map(()=>new Float32Array(W));cbB=cbD.map(()=>new Float32Array(W));winD=new Float32Array(W);winTop=new Float32Array(W);winLH=new Float32Array(W);winTX=new Int16Array(W);winL=new Float32Array(W);winW=new Array(W);
@@ -568,6 +573,16 @@ function setQuality(q){S=clamp(q|0,1,3);W=BW*S;H=BH*S;VH=BVH*S;TS=S>=2?128:64;SS
 
 /* ================= AUDIO ================= */
 let AC=null,MG=null,NB=null;
+/* ================= BACKGROUND MUSIC (Vaerin) ================= */
+const MUS=(()=>{const TR=[['Strings on Fire','m0'],['Ashes Don\u2019t Whisper','m1'],['No Gods Remain','m2'],['Nordic Blood','m3']];let el=null,cur=-1,started=false,popT=0,v=0;
+ const tgt=()=>OPT.mus*(state==='play'?.38:.85);
+ function pop(){const t=TR[cur];if(!t)return;$('npT').textContent=t[0];const e=$('npop');e.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>e.classList.remove('on'),5500)}
+ function play(i,show){if(!hasArt())return;if(i==null){do i=Math.random()*TR.length|0;while(TR.length>1&&i===cur)}cur=i;
+  if(!el){el=new Audio();el.preload='auto';el.addEventListener('ended',()=>play(null,true));el.addEventListener('error',()=>{started=false})}
+  el.src=`music/${TR[i][1]}.mp3`;v=Math.min(v,.05);el.volume=v;const p=el.play();if(p&&p.catch)p.catch(()=>{started=false});started=true;if(show)pop()}
+ return{start(){if(!started)play(null,true)},next(){play(null,true)},vol(now){if(!el)return;if(now)v=tgt();el.volume=Math.max(0,Math.min(1,v))},
+  tick(dt){if(!el||!started)return;const t=tgt();v+=(t-v)*Math.min(1,dt*1.5);if(Math.abs(t-v)<.002)v=t;el.volume=Math.max(0,Math.min(1,v))},cur:()=>cur,el:()=>el}})();
+addEventListener('pointerdown',()=>MUS.start(),{capture:true});addEventListener('keydown',()=>MUS.start(),{capture:true});
 function ain(){if(AC){if(AC.state==='suspended')AC.resume().catch(()=>{});return}try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=OPT.vol;MG.connect(AC.destination);for(const n in SNDRAW)sndDecode(n);
  const n=AC.sampleRate*2;NB=AC.createBuffer(1,n,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;drone()}catch(e){AC=null}}
 function nz(dur,f0,f1,vol,type='lowpass',delay=0,q=1){if(!AC||vol<.003)return;const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=NB;const f=AC.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);
@@ -1166,7 +1181,7 @@ function hud(){const cx=BW/2,cy=BVH/2,w=cur(),dW=WP[w.id];
 const ovs=['menu','coop','lobby','prof','maps','opts','lvl','pause','over','exit','note'];
 function show(id){for(const o of ovs)$(o).classList.toggle('on',o===id)}
 function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFail=true})}catch(e){lockFail=true}}
-function startSolo(){ain();NET=freshNet('solo');newGame('solo');G.interT=G.pending?6:2.5;state='play';show(null);lock()}
+function startSolo(){ain();MUS.next();NET=freshNet('solo');newGame('solo');G.interT=G.pending?6:2.5;state='play';show(null);lock()}
 function toMenu(){leaveRoom();if(document.pointerLockElement)document.exitPointerLock();NET=freshNet('solo');newGame('demo');state='menu';show('menu');showRank()}
 function pause(){if(state!=='play')return;state='pause';G.shoot=false;RMB=false;$('pzInfo').textContent=NET.mode==='solo'?'':'Jocul continuă pentru ceilalți. Ai grijă!';show('pause')}
 function note(t,p){$('ntT').textContent=t;$('ntP').textContent=p;show('note');state='note'}
@@ -1225,8 +1240,10 @@ function renderLobby(){$('lbCode').textContent=NET.code;const L=$('lbList');L.te
  const seen=GR?Math.max(0,GR.peers().length-1):0;$('lbInfo').textContent=host?`Spune-le prietenilor codul ${NET.code}. Pornește când sunteți gata. (Conectați acum în cameră: ${seen+1})`:(NET.slot<0?`Caut jocul ${NET.code}… văd ${seen} ${seen===1?'alt jucător conectat':'alți jucători conectați'}`:'Aștept ca gazda să pornească jocul…');
  $('bGo').hidden=!host;const LC=$('lbChars');LC.textContent='';const taken=new Set(Object.entries(NET.info).filter(([k])=>+k!==NET.slot).map(([,v])=>v.ch));
  if(NET.slot>0){const lower=new Set(Object.entries(NET.info).filter(([k])=>+k<NET.slot).map(([,v])=>v.ch));if(lower.has(OPT.char||'ion')){const f=CHARS.find(c=>!taken.has(c.id));if(f){OPT.char=f.id;saveOpt();setTimeout(netPump,0)}}}
+ const LM=$('lbMaps');LM.textContent='';const selM=host?OPT.map:NET.map;$('lbMapT').textContent=host?'Harta (alegi tu, ca gazdă)':'Harta aleasă de gazdă';
+ for(const m of MAPS){const b=document.createElement('button');b.className='b sm';b.textContent=m.disp;if(m.id===selM)b.style.background='#5a3a10';b.disabled=!host&&m.id!==selM;if(host)b.onclick=()=>{OPT.map=m.id;saveOpt();mapsUI();renderLobby();netPump()};LM.append(b)}
  for(const c of CHARS){const b=document.createElement('button');b.className='b sm';b.textContent=c.n.split(' ')[0]+' · '+chSt(c.id).lvl;b.style.borderColor=c.col;if((OPT.char||'ion')===c.id){b.style.background='#5a3a10'}b.disabled=taken.has(c.id)&&(OPT.char||'ion')!==c.id;b.onclick=()=>{OPT.char=c.id;saveOpt();renderLobby();netPump()};LC.append(b)}}
-function startNetGame(){NET.started=true;NET.lastEv=-1;newGame(NET.mode);if(NET.mode==='host')G.interT=G.pending?8:4;state='play';show(null)}
+function startNetGame(){MUS.next();NET.started=true;NET.lastEv=-1;newGame(NET.mode);if(NET.mode==='host')G.interT=G.pending?8:4;state='play';show(null)}
 function hostStart(){if(NET.mode!=='host')return;NET.ph='p';startNetGame();lock()}
 function netPump(){if(!GR)return;const now=Date.now();
  if(NET.mode==='client'){if(NET.hostPeer&&GR.peers().some(p=>p.peer===NET.hostPeer))NET.hostSeen=now;
@@ -1274,11 +1291,12 @@ $('bGo').onclick=hostStart;$('bLeave').onclick=()=>{leaveRoom();NET=freshNet('so
 $('bNote').onclick=()=>{state='menu';show('menu')};
 const oN=$('coNick');oN.value=OPT.nick||'';oN.oninput=()=>{OPT.nick=oN.value.trim().slice(0,12);saveOpt()};
 const oS=$('oSens'),oV=$('oVol'),oQ=$('oQ');oS.value=OPT.sens;oV.value=OPT.vol;oQ.value=OPT.q;const showOpt=()=>{$('vSens').textContent=(+OPT.sens).toFixed(1);$('vVol').textContent=Math.round(OPT.vol*100)};showOpt();
+const oM=$('oMus');oM.value=OPT.mus;const showMus=()=>{$('vMus').textContent=Math.round(OPT.mus*100)};showMus();oM.oninput=()=>{OPT.mus=+oM.value;showMus();saveOpt();MUS.vol(true)};
 oS.oninput=()=>{OPT.sens=+oS.value;showOpt();saveOpt()};oV.oninput=()=>{OPT.vol=+oV.value;if(MG)MG.gain.value=OPT.vol;showOpt();saveOpt()};oQ.onchange=()=>{OPT.q=+oQ.value;saveOpt();setQuality(OPT.q)};
 
 /* ================= LOOP ================= */
 setQuality(OPT.q);newGame('demo');showRank();capInit();loadArt();let last=performance.now();
-function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;MUS.tick(dt);
  try{if(state==='play'||(NET.mode!=='solo'&&NET.started&&G&&!G.demo&&['lvl','pause','note'].includes(state)))update(dt);else if(G.demo){G.a+=dt*.12;G.time+=dt;G.bright=0}
  render();ctx.putImageData(img,0,0);if(G&&G.stairT>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(1,G.stairT/.3)})`;ctx.fillRect(0,0,cv.width,cv.height)}}catch(e){console.error(e)}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
