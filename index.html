@@ -831,7 +831,7 @@ function updWorld(dt){const M=G.M,P=plist(),alive=P.filter(p=>!p.dn);
  else{if(G.toSpawn>0){G.spawnT-=dt;if(G.spawnT<=0&&nAlive<24){G.spawnKind===1?spawnDog():spawnZ();G.toSpawn--;G.spawnT=G.spawnKind===1?1.1:Math.max(.3,2.1-G.round*.13)}}
   else if(nAlive===0){G.interT=10;if(G.bonus){hostBonusEnd();G.bonus=null}onRoundEnd(G.round)}}
  G.insta=Math.max(0,G.insta-dt);G.dbl=Math.max(0,G.dbl-dt);
- for(const z of G.zs){if(z.dead){z.dieT+=dt;z.fr=z.k?3:z.dieT<.15?3:z.dieT<.35?4:5;continue}
+ for(const z of G.zs){if(z.dead){z.dieT+=dt;z.flash=0;z.fr=z.k?3:z.dieT<.15?3:z.dieT<.35?4:5;continue}
   z.flash-=dt;z.atkA-=dt;z.cd-=dt;z.gr-=dt;const w=z.w;
   let tp=null,td=1e9;for(const p of alive){const d=hyp(p.x-z.x,p.y-z.y);if(d<td){td=d;tp=p}}
   if(z.gr<=0){z.gr=5+rand()*8;const d=hyp(G.px-z.x,G.py-z.y);if(d<11)sfx.groan(vd(d),z.x,z.y)}
@@ -1074,7 +1074,7 @@ function render(){const M=G.M,Wm=M.W,t=M.t,zl=M.zl,zf=zoomF(),PL=PL0/zf,TM=TS-1;
  const SP=[],lt=(x,y)=>zl[M.zn[(y|0)*Wm+(x|0)]]||.5;
  for(const c of G.corpses){if((c.x-camX)**2+(c.y-camY)**2>225)continue;let tex,h=ZH,w_=.56;if(c.k===1){tex=T.dog[3];h=.62;w_=.72}else if(c.k>=10){tex=T.boss[c.k-10][2];h=BOSS[c.k-10].h;w_=BOSS[c.k-10].w}else tex=T.zf[c.v][5];SP.push({x:c.x,y:c.y,z:0,h,w:w_,tex,lt:lt(c.x,c.y)})}
  for(const z of G.zs){if(z.dead&&!z.bled){z.bled=1;sfx.zdie(z.x,z.y);addBlood(z.x,z.y,z.k>=10?1:z.k===1?.55:.7)}let tex,h=ZH,w_=.56,zz=0;const f=z.fr|0;if(z.k===1){tex=T.dog[Math.min(3,f)];h=.62;w_=.72}else if(z.k>=10){const B=BOSS[z.k-10];tex=T.boss[z.k-10][f>=3?2:f===2?1:0];h=B.h;w_=B.w;if(f<2)zz=.025*Math.abs(Math.sin(G.time*6+z.id))}else tex=T.zf[z.v][f];
-  SP.push({x:z.x,y:z.y,z:zz,h,w:w_,tex,fl:z.flash>0,lt:lt(z.x,z.y),mir:z.k>=10&&f===1})}
+  SP.push({x:z.x,y:z.y,z:zz,h,w:w_,tex,fl:!z.dead&&z.flash>0,lt:lt(z.x,z.y),mir:z.k>=10&&f===1})}
  for(const q of(NET.mode==='client'?G.cbp.map(a=>({x:a[0],y:a[1]})):G.bproj))SP.push({x:q.x,y:q.y,z:.5,h:.22,w:.22,tex:T.orbg,add:1});
  for(const o of G.oth)if(o&&o.live&&o.dn!==2){const fr_=o.dn?3:(o.shootT>0?2:(o.anim|0)&1),ci=chIdx(o.ch);SP.push({x:o.x,y:o.y,z:0,h:ZH*.98,w:.56,tex:(T.chBody[o.ch]||T.pf[ci])[fr_],lt:lt(o.x,o.y),tag:o})}
  for(const g of G.gems)SP.push({x:g.x,y:g.y,z:.04+.04*Math.sin(G.time*4+g.t),h:.16,w:.13,tex:T.gem,glow:1});
