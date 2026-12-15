@@ -1,0 +1,38 @@
+UNTOTEN SURVIVORS - varianta pentru site-ul tău
+
+Ce conține folderul:
+  index.html          jocul
+  peerjs.min.js       biblioteca pentru co-op între browsere
+  peerjs-LICENSE.txt  licența bibliotecii (MIT)
+
+Jocul trebuie să ruleze pe un site cu https. Dacă îl deschizi direct cu
+dublu-click pe calculator, merge solo, dar co-op-ul poate să nu meargă.
+
+CEL MAI SIMPLU: Netlify Drop (gratuit, fără cont la început)
+  1. Deschide https://app.netlify.com/drop
+  2. Trage tot folderul "untoten-survivors" în pagină.
+  3. Primești un link de tip https://ceva.netlify.app. Trimite-l prietenilor.
+
+ITCH.IO
+  1. Creează un proiect nou, la "Kind of project" alege HTML.
+  2. Urcă arhiva .zip și bifează "This file will be played in the browser".
+  3. Setează dimensiunea ferestrei la 960 x 600 și activează "Fullscreen button".
+
+GITHUB PAGES
+  1. Creează un repository nou și urcă cele trei fișiere.
+  2. Settings -> Pages -> Deploy from a branch -> main / root.
+  3. Linkul va fi https://numele-tau.github.io/numele-repo/
+
+CUM JUCAȚI CO-OP
+  1. Toți deschid același link.
+  2. Unul apasă CO-OP -> CREEAZĂ JOC și le spune celorlalți codul de 4 litere.
+  3. Ceilalți scriu codul și apasă INTRĂ. Gazda pornește jocul din lobby.
+  Fiecare își poate scrie numele în ecranul Co-op.
+
+Bine de știut
+  - Jucătorii se conectează direct între browsere. Un server public gratuit
+    (PeerJS) îi ajută doar să se găsească la început.
+  - Pe unele rețele foarte restrictive (unele rețele de firmă sau școală)
+    conexiunea directă poate fi blocată.
+  - Gazda ține jocul. Dacă închide pagina, jocul se termină pentru toți.
+  - Rangul și setările se salvează în browserul fiecăruia.
