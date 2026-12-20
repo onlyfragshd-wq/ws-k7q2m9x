@@ -229,7 +229,7 @@ const cv=$('c'),ctx=cv.getContext('2d'),stage=$('stage');
 const BW=320,BH=200,BVH=168,PSC0=213,PL0=.75,CAMZ=.5,ZH=.92;
 let S=2,W,H,VH,TS,SS,img,buf,zbuf,winD,winTop,winLH,winTX,winL,winW;
 function fit(){const s=Math.min(innerWidth/BW,innerHeight/BH);stage.style.width=(BW*s|0)+'px';stage.style.height=(BH*s|0)+'px'}
-function updCheck(){if(!hasArt())return;fetch('index.html?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)$('updBar').hidden=false}).catch(()=>{})}
+function updCheck(){if(!hasArt())return;fetch('index.html?cb='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/BUILD='(\d{4}-\d{2}-\d{2}[a-z]?)'/);if(m&&m[1]!==BUILD)$('updBar').hidden=false}).catch(()=>{})}
 $('updBar').onclick=()=>{location.href=location.pathname+'?v='+Date.now()+location.hash};setTimeout(updCheck,4000);setInterval(()=>{if(state==='menu'||state==='lobby')updCheck()},180000);
 addEventListener('resize',fit);fit();
 
@@ -539,7 +539,7 @@ const MAPS=[{id:'nacht',name:'Ferma Blestemata',disp:'Ferma Blestemată',w:48,h:
  tiles:[[25,20,8],[28,20,8]],drop:28,sep:27,
  stairs:[{a:[24,20],b:[29,20],ea:[30.5,20.5,0],eb:[23.5,20.5,Math.PI]}],floors:[[0,26,'PARTER'],[26,99,'ETAJUL 1']],
  starts:[{x:8,y:20.5},{x:6,y:21.5},{x:10,y:21.5},{x:8,y:22.5}],startA:-1.5708,bosses:'m2'}];
-const BUILD='2026-12-21b';
+const BUILD='2026-12-21c';
 const mapDef=id=>MAPS.find(m=>m.id===id)||MAPS[0];
 /* drink machines: [perk, wall x, wall y, face] — the machine sits in the wall like a wallbuy */
 const PERKPOS={nacht:[['suflu',17,25,'N'],['iute',24,23,'W'],['urs',30,5,'S'],['pas',26,25,'N'],['foc',43,23,'W'],['dublu',32,13,'E']],
