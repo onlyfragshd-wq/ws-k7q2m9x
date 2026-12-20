@@ -3,7 +3,11 @@
 <head>
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#050303">
 <title>Untoten Survivors</title>
 <meta name="claude:search" content="A retro first-person zombie shooter that runs in the browser, with Doom-style graphics that can be switched from chunky pixels to a sharper HD mode. Up to four players survive endless rounds together in an abandoned bunker: they buy guns off the walls, open doors with points, revive each other and pick automatic abilities on level-up, while a permanent rank grows across games. Weapons fire differently (semi-auto, automatic, burst, bolt-action, pump, scoped sniper, rocket, flamethrower) and reload with frame-by-frame animations. Also called a raycaster FPS, co-op wave survival or zombies round-based game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,13 +16,43 @@
 :root{color-scheme:dark;--bg:#0a0706;--ink:#eadcc4;--red:#c41616;--gold:#e6b432;--panel:#1c120e;--edge:#6b4a32}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:22px/1.2 VT323,ui-monospace,monospace;overflow:hidden}
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body.touch{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.touch input{-webkit-user-select:text;user-select:text}
+body.touch #mRow .keys{display:none}
+#tc{position:fixed;inset:0;z-index:40;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;--u:clamp(3px,1vmin,5.6px)}
+#tc[hidden]{display:none}
+#tc .tb{position:absolute;box-sizing:border-box;border-radius:50%;border:2px solid rgba(234,220,196,.45);background:rgba(20,10,6,.4);color:#f3e6cc;font:inherit;font-size:calc(var(--u)*4.4);line-height:1;display:flex;align-items:center;justify-content:center;padding:0;margin:0;touch-action:none;text-shadow:1px 1px 0 #000;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;cursor:pointer}
+#tc .tb.dn{background:rgba(196,22,22,.6);border-color:#ffb04a;transform:scale(.94)}
+#tcFire{width:calc(var(--u)*21);height:calc(var(--u)*21);right:calc(var(--u)*5 + env(safe-area-inset-right));bottom:calc(var(--u)*20);font-size:calc(var(--u)*5.6)!important;border-color:rgba(255,96,60,.75)!important;background:rgba(120,14,8,.45)!important}
+#tc #tcFire.dn{background:rgba(220,40,20,.7)!important}
+#tcAim{width:calc(var(--u)*13);height:calc(var(--u)*13);right:calc(var(--u)*7 + env(safe-area-inset-right));bottom:calc(var(--u)*3)}
+#tcAim.on{background:rgba(60,120,230,.5);border-color:#9cc4ff}
+#tcRel{width:calc(var(--u)*12);height:calc(var(--u)*12);right:calc(var(--u)*29 + env(safe-area-inset-right));bottom:calc(var(--u)*22)}
+#tcUse{width:calc(var(--u)*14);height:calc(var(--u)*14);right:calc(var(--u)*28 + env(safe-area-inset-right));bottom:calc(var(--u)*38);font-size:calc(var(--u)*5.4)!important}
+@keyframes tpulse{0%,100%{box-shadow:0 0 0 0 rgba(230,180,50,.0)}50%{box-shadow:0 0 calc(var(--u)*3) calc(var(--u)*.8) rgba(230,180,50,.7)}}
+#tcUse.hot{border-color:#e6b432;background:rgba(150,104,20,.55);animation:tpulse 1s ease-in-out infinite}
+#tcKnife{width:calc(var(--u)*11);height:calc(var(--u)*11);right:calc(var(--u)*10 + env(safe-area-inset-right));bottom:calc(var(--u)*45);font-size:calc(var(--u)*3.6)!important}
+#tcSwap{width:calc(var(--u)*12);height:calc(var(--u)*12);right:calc(var(--u)*8 + env(safe-area-inset-right));bottom:calc(var(--u)*60);font-size:calc(var(--u)*3.8)!important}
+#tcSwap.off{opacity:.3}
+#tcPause{width:calc(var(--u)*10);height:calc(var(--u)*10);right:calc(var(--u)*4 + env(safe-area-inset-right));top:calc(var(--u)*4 + env(safe-area-inset-top));border-radius:22%!important}
+#tcBase{position:absolute;width:calc(var(--u)*30);height:calc(var(--u)*30);left:calc(var(--u)*20 + env(safe-area-inset-left));top:calc(100% - var(--u)*34);transform:translate(-50%,-50%);border-radius:50%;border:2px solid rgba(234,220,196,.32);background:radial-gradient(circle,rgba(234,220,196,.1),rgba(20,10,6,.28));opacity:.5;pointer-events:none;transition:opacity .15s}
+#tcBase.act{opacity:1;transition:none}
+#tcBase.run{border-color:#e6b432;box-shadow:0 0 14px #e6b43288}
+#tcKnob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:rgba(234,220,196,.42);border:2px solid rgba(255,255,255,.6);pointer-events:none}
+#rot{display:none;position:fixed;inset:0;z-index:98;background:#050303;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;color:var(--ink);font-size:26px}
+#rot i{font-style:normal;font-size:72px;color:var(--red);animation:rotp 2.2s ease-in-out infinite;display:inline-block}
+#rot b{font-weight:400;font-size:34px;color:var(--gold)}
+@keyframes rotp{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait) and (max-width:700px){body.touch #rot{display:flex}}
 #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#1a0c08,#050303 70%)}
 #stage{position:relative;overflow:hidden;box-shadow:0 0 0 3px #2a1810,0 0 60px #000}
 #c{display:block;width:100%;height:100%;cursor:crosshair}
 #c.live{transform:scale(1.191);transform-origin:50% 0;cursor:default}
 #mArt{transition:opacity .45s}#mArt.dim{opacity:.3}
 @media (max-height:600px){#mFace{display:none!important}}
-@media (max-height:600px),(max-width:900px){#menu>.keys{display:none}}
+@media (max-height:600px),(max-width:900px){#mRow .keys{display:none}}
+@media (max-height:520px){h1{font-size:clamp(28px,9vh,44px)}.b{min-height:30px!important;font-size:clamp(16px,4.6vh,22px)!important;margin-top:0!important}.ov{gap:4px;padding:6px}#menu .rk{margin:0}#npop{top:auto!important;bottom:8px;padding:4px 10px 4px 8px}#npop b{font-size:17px!important}#npop i{font-size:10px!important}#npop span{font-size:12px!important}}
 #npop{position:absolute;right:14px;top:22%;z-index:30;padding:8px 14px 8px 12px;background:linear-gradient(90deg,rgba(20,8,4,.92),rgba(60,14,6,.92));border:2px solid #c8902a;border-right:6px solid #e04a1a;color:#f3e2c0;font-family:inherit;transform:translateX(130%);transition:transform .45s ease;pointer-events:none;text-align:right;box-shadow:0 0 14px rgba(0,0,0,.7)}
 #npop.on{transform:none}#npop i{display:block;font-style:normal;font-size:12px;letter-spacing:2px;color:#e0a040}#npop b{display:block;font-size:22px;color:#fff}#npop span{display:block;font-size:15px;color:#c8b090}
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:6px;text-align:center;padding:12px;background:rgba(8,3,2,.66);overflow:auto}
@@ -174,8 +208,9 @@ claude-share,claude-people{display:inline-flex}
 </style>
 <div id="opts" class="ov">
 <h2>OPȚIUNI</h2>
+<label class="opt">Comenzi pe ecran<select id="oT"><option value="auto">Automat</option><option value="on">Pornite</option><option value="off">Oprite</option></select><b></b></label>
 <label class="opt">Grafică<select id="oQ"><option value="1">Retro · 320×200 pixelat</option><option value="2">HD · 640×400</option><option value="3">Ultra · 960×600</option></select><b></b></label>
-<label class="opt">Sensibilitate mouse<input id="oSens" type="range" min="0.3" max="3" step="0.1"><b id="vSens"></b></label>
+<label class="opt">Sensibilitate<input id="oSens" type="range" min="0.3" max="3" step="0.1"><b id="vSens"></b></label>
 <label class="opt">Volum efecte<input id="oVol" type="range" min="0" max="1" step="0.05"><b id="vVol"></b></label>
 <label class="opt">Volum muzică<input id="oMus" type="range" min="0" max="1" step="0.05"><b id="vMus"></b></label>
 <p class="keys">Retro păstrează pixelii mari ca în Doom. HD și Ultra randează de 2 sau 3 ori mai fin, cu texturi mai detaliate și margini netezite. Ultra cere un calculator mai puternic.</p>
@@ -232,6 +267,9 @@ claude-share,claude-people{display:inline-flex}
 </div>
 
 </div></div>
+<div id="tc" hidden><div id="tcBase"><div id="tcKnob"></div></div>
+<button class="tb" id="tcFire">FOC</button><button class="tb" id="tcAim">ȚINTĂ</button><button class="tb" id="tcRel">R</button><button class="tb" id="tcUse">E</button><button class="tb" id="tcKnife">CUȚIT</button><button class="tb" id="tcSwap">ARMĂ</button><button class="tb" id="tcPause">II</button></div>
+<div id="rot"><i>📱</i><b>Întoarce telefonul</b><span>Jocul se joacă pe orizontală.</span></div>
 
 <script>
 {
@@ -551,7 +589,7 @@ const MAPS=[{id:'nacht',name:'Ferma Blestemata',disp:'Ferma Blestemată',w:48,h:
  tiles:[[25,20,8],[28,20,8]],drop:28,sep:27,
  stairs:[{a:[24,20],b:[29,20],ea:[30.5,20.5,0],eb:[23.5,20.5,Math.PI]}],floors:[[0,26,'PARTER'],[26,99,'ETAJUL 1']],
  starts:[{x:8,y:20.5},{x:6,y:21.5},{x:10,y:21.5},{x:8,y:22.5}],startA:-1.5708,bosses:'m2'}];
-const BUILD='2026-12-21e';
+const BUILD='2026-12-21f';
 const mapDef=id=>MAPS.find(m=>m.id===id)||MAPS[0];
 /* drink machines: [perk, wall x, wall y, face] — the machine sits in the wall like a wallbuy */
 const PERKPOS={nacht:[['suflu',17,25,'N'],['iute',24,23,'W'],['urs',30,5,'S'],['pas',26,25,'N'],['foc',43,23,'W'],['dublu',32,13,'E']],
@@ -672,7 +710,10 @@ function wImgs(id){const a=AS.w[id];if(!Array.isArray(a))return null;let t=WIMG.
  t={S,f,noFire:!a[1]};WIMG.set(id,t);return f}
 
 /* ================= OPTIONS & QUALITY ================= */
-let OPT={sens:1,vol:.6,q:2,char:'ion',nick:'',map:'nacht',mus:.5};try{Object.assign(OPT,JSON.parse(localStorage.getItem('untoten_opts')||'{}'))}catch(e){}
+let OPT={sens:1,vol:.6,q:2,char:'ion',nick:'',map:'nacht',mus:.5,touch:'auto'};try{Object.assign(OPT,JSON.parse(localStorage.getItem('untoten_opts')||'{}'))}catch(e){}
+const isTouchDev=(()=>{try{return matchMedia('(pointer:coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches)}catch(e){return false}})();
+let TOUCH=OPT.touch==='on'||(OPT.touch!=='off'&&isTouchDev);
+try{const sv=JSON.parse(localStorage.getItem('untoten_opts')||'{}');if(sv.q==null&&isTouchDev)OPT.q=1}catch(e){}
 const saveOpt=()=>{try{localStorage.setItem('untoten_opts',JSON.stringify(OPT))}catch(e){}};
 function setQuality(q){S=clamp(q|0,1,3);W=BW*S;H=BH*S;VH=BVH*S;TS=S>=2?128:64;SS=S>=2?2:1;cv.width=W;cv.height=H;img=ctx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);
  zbuf=new Float32Array(W);cbD=[0,1,2,3].map(()=>new Float32Array(W));cbY=cbD.map(()=>new Float32Array(W));cbB=cbD.map(()=>new Float32Array(W));winD=new Float32Array(W);winTop=new Float32Array(W);winLH=new Float32Array(W);winTX=new Int16Array(W);winL=new Float32Array(W);winW=new Array(W);
@@ -1145,7 +1186,7 @@ function pickN(n){const p=pool(),out=[];const ev=p.find(c=>c.t==='evo');if(ev)ou
  while(out.length<n&&rest.length){let r=rand()*rest.reduce((a,c)=>a+c.w,0),i=0;for(;i<rest.length-1;i++){r-=rest[i].w;if(r<=0)break}out.push(rest.splice(i,1)[0])}
  if(!out.length)out.push({t:'heal'},{t:'gold'});return out}
 function openLevel(){state='lvl';G.lvlAt=performance.now();for(const k in K)K[k]=false;G.shoot=false;cards=pickN(perk.cards());sel=0;lvlAcc=0;const el=$('cards');el.textContent='';
- $('lvlT').textContent='NIVEL '+(G.lvl-G.pending+1)+'!';$('lvlH').textContent=`Alege cu 1–${cards.length} sau cu click`+(NET.mode!=='solo'?' · jocul nu se oprește în co-op!':'');
+ $('lvlT').textContent='NIVEL '+(G.lvl-G.pending+1)+'!';$('lvlH').textContent=(TOUCH?'Atinge o carte':`Alege cu 1–${cards.length} sau cu click`)+(NET.mode!=='solo'?' · jocul nu se oprește în co-op!':'');
  cards.forEach((c,i)=>{const b=document.createElement('button');b.className='card'+(c.t==='evo'?' evo':'');const cvs=document.createElement('canvas');cvs.width=32;cvs.height=32;
   let ic,ti,lv,de,ex='';
   if(c.t==='ab'){const L=G.ab[c.k]||0,a=AB[c.k];ic=c.k;ti=a.n;lv=L?`Nivel ${L} → ${L+1}`:'NOU!';de=L?a.u:a.d;ex=`Evoluează la nivel ${hasP('evo6')?6:8} cu: ${PA[a.e].n}`}
@@ -1164,9 +1205,10 @@ function choose(i){const c=cards[i];if(!c||state!=='lvl')return;
 /* ================= LOCAL PLAYER UPDATE ================= */
 function update(dt){G.time+=dt;const M=G.M,act=state==='play';
  // movement
- let f=0,s=0;if(act&&!G.dn){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;if(K.ArrowLeft)G.a-=2.2*dt;if(K.ArrowRight)G.a+=2.2*dt}
- const dX=Math.cos(G.a),dY=Math.sin(G.a);let vx=dX*f-dY*s,vy=dY*f+dX*s;const l=hyp(vx,vy);G.moving=l>0;
- if(l){const run=K.ShiftLeft||K.ShiftRight,sp=3*(1+.08*(G.pas.speed||0))*(hasD('pas')?1.15:1)*(run&&G.ads<.3?1.45:1)*(G.ads>.3?.6:1)*dt/l;const o={x:G.px,y:G.py};slide(o,vx*sp,vy*sp,.22,solidP);G.px=o.x;G.py=o.y;G.bob+=dt*(run?13:9)}
+ let f=0,s=0;if(act&&!G.dn){if(K.KeyW||K.ArrowUp)f++;if(K.KeyS||K.ArrowDown)f--;if(K.KeyD)s++;if(K.KeyA)s--;if(K.ArrowLeft)G.a-=2.2*dt;if(K.ArrowRight)G.a+=2.2*dt;if(TJ.on){f-=TJ.y;s+=TJ.x}}
+ const dX=Math.cos(G.a),dY=Math.sin(G.a);let vx=dX*f-dY*s,vy=dY*f+dX*s;const l=hyp(vx,vy);G.moving=l>.05;
+ if(TOUCH&&act)aimAssist(dt);
+ if(l>.001){const run=K.ShiftLeft||K.ShiftRight||(TJ.on&&TJ.run),sp=3*(1+.08*(G.pas.speed||0))*(hasD('pas')?1.15:1)*(run&&G.ads<.3?1.45:1)*(G.ads>.3?.6:1)*dt/l*(TJ.on?Math.min(1,l):1);const o={x:G.px,y:G.py};slide(o,vx*sp,vy*sp,.22,solidP);G.px=o.x;G.py=o.y;G.bob+=dt*(run?13:9)}
  G.stairT=Math.max(0,(G.stairT||0)-dt);{const M=G.M,c=(G.py|0)*M.W+(G.px|0);for(const st of M.stairs){const e=c===st.ia?st.ea:c===st.ib?st.eb:null;if(e){G.px=e[0];G.py=e[1];G.a=e[2];G.stairT=.45;sfx.stairs();msg(floorName(G.px),GOLD,1.6);break}}}
  for(const c of cubeList()){if(c.z0>0)continue;const m=.22,x0=c.x0-m,x1=c.x1+m,y0=c.y0-m,y1=c.y1+m;if(G.px>x0&&G.px<x1&&G.py>y0&&G.py<y1){const pl=[G.px-x0,x1-G.px,G.py-y0,y1-G.py],k=pl.indexOf(Math.min(...pl)),o={x:G.px,y:G.py};slide(o,k===0?-pl[0]:k===1?pl[1]:0,k===2?-pl[2]:k===3?pl[3]:0,.01,solidP);G.px=o.x;G.py=o.y}}
  G.drinkT=Math.max(0,G.drinkT-dt);if(G.burns.length)updBurns(dt);
@@ -1351,7 +1393,7 @@ function hud(){const cx=BW/2,cy=BVH/2,w=cur(),dW=WP[w.id];
 const ovs=['menu','coop','lobby','prof','maps','opts','lvl','pause','over','exit','note'];
 const LIVEOV=['menu','coop','lobby','prof','maps','opts','note','exit'];
 function show(id){for(const o of ovs)$(o).classList.toggle('on',o===id);const live=LIVEOV.includes(id)&&(!G||G.demo);for(const o of LIVEOV)$(o).classList.toggle('live',live);$('mArt').style.display=$('mFx').style.display=live?'block':'none';$('mArt').classList.toggle('dim',live&&id!=='menu');cv.classList.toggle('live',live)}
-function lock(){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFail=true})}catch(e){lockFail=true}}
+function lock(){if(TOUCH){lockFail=true;return}try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{lockFail=true})}catch(e){lockFail=true}}
 function startSolo(){ain();MUS.next();NET=freshNet('solo');newGame('solo');FX.clear();FX.curtain();G.interT=G.pending?6:2.5;state='play';show(null);lock()}
 function toMenu(){FX.clear();leaveRoom();if(document.pointerLockElement)document.exitPointerLock();NET=freshNet('solo');newGame('demo');state='menu';show('menu');showRank()}
 function pause(){if(state!=='play')return;state='pause';G.shoot=false;RMB=false;MUS.show();$('pzInfo').textContent=NET.mode==='solo'?'':'Jocul continuă pentru ceilalți. Ai grijă!';show('pause')}
@@ -1465,10 +1507,54 @@ const oS=$('oSens'),oV=$('oVol'),oQ=$('oQ');oS.value=OPT.sens;oV.value=OPT.vol;o
 const oM=$('oMus');oM.value=OPT.mus;const showMus=()=>{$('vMus').textContent=Math.round(OPT.mus*100)};showMus();oM.oninput=()=>{OPT.mus=+oM.value;showMus();saveOpt();MUS.vol(true)};
 oS.oninput=()=>{OPT.sens=+oS.value;showOpt();saveOpt()};oV.oninput=()=>{OPT.vol=+oV.value;if(MG)MG.gain.value=OPT.vol;showOpt();saveOpt()};oQ.onchange=()=>{OPT.q=+oQ.value;saveOpt();setQuality(OPT.q)};
 
+/* ================= TOUCH CONTROLS (phone / tablet) ================= */
+const tc=$('tc'),jb=$('tcBase'),jk=$('tcKnob'),TJ={x:0,y:0,on:false,run:false},TC={vis:false,jid:null,bx:0,by:0,lid:null,lx:0,ly:0};
+function setTouch(v){TOUCH=v;document.body.classList.toggle('touch',v);if(v)lockFail=true}
+setTouch(TOUCH);
+addEventListener('touchstart',()=>{if(!TOUCH&&OPT.touch!=='off')setTouch(true)},{passive:true,capture:true});
+function goFull(){if(!TOUCH)return;try{const d=document.documentElement,rq=d.requestFullscreen||d.webkitRequestFullscreen;if(rq&&!document.fullscreenElement&&!document.webkitFullscreenElement){const p=rq.call(d,{navigationUI:'hide'});const lk=()=>{try{const o=screen.orientation;if(o&&o.lock)o.lock('landscape').catch(()=>{})}catch(e){}};if(p&&p.then)p.then(lk).catch(()=>{});else lk()}}catch(e){}}
+let wakeL=null;function wake(){try{if(TOUCH&&navigator.wakeLock&&!wakeL)navigator.wakeLock.request('screen').then(l=>{wakeL=l;l.addEventListener('release',()=>{wakeL=null})}).catch(()=>{})}catch(e){}}
+for(const id of['bStart','bHost','bJoin','bGo','bAgain','bRes'])if($(id))$(id).addEventListener('click',()=>{goFull();wake()},{capture:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='play'&&NET.mode==='solo')pause()}else if(state==='play')wake()});
+function tLook(dx,dy){if(state!=='play'||!G||G.dn===2)return;const k=OPT.sens/zoomF();G.a+=dx*3.4/Math.max(320,innerWidth)*k;G.pitch=clamp(G.pitch-dy*120/Math.max(200,innerHeight)*k,-55,55)}
+function joyMove(x,y){const r=jb.offsetWidth/2||50;let dx=x-TC.bx,dy=y-TC.by,d=Math.hypot(dx,dy);
+ if(d>r*1.5){const f=(d-r*1.5)/d;TC.bx+=dx*f;TC.by+=dy*f;jb.style.left=TC.bx+'px';jb.style.top=TC.by+'px';dx=x-TC.bx;dy=y-TC.by;d=Math.hypot(dx,dy)}
+ const m=d/r,c=Math.min(1,m),nx=d?dx/d:0,ny=d?dy/d:0,dz=.14,a=c<dz?0:(c-dz)/(1-dz);TJ.x=nx*a;TJ.y=ny*a;TJ.run=m>1.12&&ny<-.6;
+ jk.style.transform=`translate(${(nx*c*r).toFixed(1)}px,${(ny*c*r).toFixed(1)}px)`;jb.classList.toggle('run',TJ.run)}
+function joyEnd(){TC.jid=null;TJ.on=false;TJ.x=TJ.y=0;TJ.run=false;jb.classList.remove('act','run');jb.style.left=jb.style.top='';jk.style.transform=''}
+tc.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+tc.addEventListener('contextmenu',e=>e.preventDefault());
+tc.addEventListener('pointerdown',e=>{if(e.target!==tc)return;e.preventDefault();if(state!=='play')return;
+ if(e.clientX<innerWidth*.45&&TC.jid===null){const r=jb.offsetWidth/2||50;TC.jid=e.pointerId;TC.bx=clamp(e.clientX,r+6,innerWidth*.45);TC.by=clamp(e.clientY,r+6,innerHeight-r-6);jb.style.left=TC.bx+'px';jb.style.top=TC.by+'px';jb.classList.add('act');TJ.on=true;joyMove(e.clientX,e.clientY)}
+ else if(TC.lid===null){TC.lid=e.pointerId;TC.lx=e.clientX;TC.ly=e.clientY}else return;
+ try{tc.setPointerCapture(e.pointerId)}catch(_){}});
+tc.addEventListener('pointermove',e=>{if(e.pointerId===TC.jid)joyMove(e.clientX,e.clientY);else if(e.pointerId===TC.lid){tLook(e.clientX-TC.lx,e.clientY-TC.ly);TC.lx=e.clientX;TC.ly=e.clientY}});
+{const up=e=>{if(e.pointerId===TC.jid)joyEnd();else if(e.pointerId===TC.lid)TC.lid=null};tc.addEventListener('pointerup',up);tc.addEventListener('pointercancel',up)}
+function tBtn(id,down,up,drag){const b=$(id);let pid=null,lx=0,ly=0;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state!=='play'||!G||pid!==null)return;pid=e.pointerId;lx=e.clientX;ly=e.clientY;try{b.setPointerCapture(pid)}catch(_){}b.classList.add('dn');if(down)down()});
+ b.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!drag)return;tLook(e.clientX-lx,e.clientY-ly);lx=e.clientX;ly=e.clientY});
+ const end=e=>{if(e.pointerId!==pid)return;pid=null;b.classList.remove('dn');if(up)up()};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end);
+ b.tReset=()=>{if(pid!==null){pid=null;b.classList.remove('dn');if(up)up()}}}
+tBtn('tcFire',()=>{G.shoot=true;G.press=true},()=>{if(G)G.shoot=false},true);
+tBtn('tcAim',()=>{RMB=!RMB},null,true);
+tBtn('tcRel',()=>startReload());
+tBtn('tcUse',()=>{K.KeyE=true;interact()},()=>{K.KeyE=false},true);
+tBtn('tcKnife',()=>knife(),null,true);
+tBtn('tcSwap',()=>{if(G.weps.length>1)swap((G.wi+1)%G.weps.length)});
+tBtn('tcPause',()=>pause());
+function tcSync(){const want=TOUCH&&state==='play'&&!!G&&!G.demo;if(want!==TC.vis){TC.vis=want;tc.hidden=!want;if(!want){joyEnd();TC.lid=null;for(const b of tc.querySelectorAll('.tb'))if(b.tReset)b.tReset()}}
+ if(want){$('tcUse').classList.toggle('hot',!!G.inter);$('tcAim').classList.toggle('on',RMB);$('tcSwap').classList.toggle('off',G.weps.length<2)}}
+// gentle aim help on touch: while firing or aiming, pull the sight toward a zombie that is already almost under it
+function aimAssist(dt){if(G.dn===2||!(G.shoot||RMB))return;let best=null,bo=.12,bd=0;
+ for(const z of G.zs){if(z.dead)continue;const dx=z.x-G.px,dy=z.y-G.py,d=Math.hypot(dx,dy);if(d>14||d<.35)continue;let o=Math.atan2(dy,dx)-G.a;o=Math.atan2(Math.sin(o),Math.cos(o));if(Math.abs(o)<bo&&cast(G.px,G.py,dx/d,dy/d,true)>d){bo=Math.abs(o);best=z;bd=d}}
+ if(!best)return;let o=Math.atan2(best.y-G.py,best.x-G.px)-G.a;o=Math.atan2(Math.sin(o),Math.cos(o));G.a+=Math.sign(o)*Math.min(Math.abs(o),dt*1.4);
+ const ps=PSC0*zoomF(),tp=(zH(best)*.62-CAMZ)*ps/bd,dp=tp-G.pitch;G.pitch=clamp(G.pitch+Math.sign(dp)*Math.min(Math.abs(dp),dt*60),-55,55)}
+{const oT=$('oT');oT.value=OPT.touch||'auto';oT.onchange=()=>{OPT.touch=oT.value;saveOpt();setTouch(OPT.touch==='on'||(OPT.touch==='auto'&&isTouchDev))}}
+
 /* ================= LOOP ================= */
 setQuality(OPT.q);newGame('demo');showRank();capInit();loadArt();{const o=ovs.find(o=>$(o).classList.contains('on'));if(o)show(o)}let last=performance.now();
 function frame(now,draw){const dt=Math.min(.05,(now-last)/1000);last=now;MUS.tick(dt);
- try{if(state==='play'||(NET.mode!=='solo'&&NET.started&&G&&!G.demo&&['lvl','pause','note'].includes(state)))update(dt);else if(G.demo)demoTick(dt);if(!draw)return;menuFx(dt);
+ try{if(state==='play'||(NET.mode!=='solo'&&NET.started&&G&&!G.demo&&['lvl','pause','note'].includes(state)))update(dt);else if(G.demo)demoTick(dt);if(!draw)return;menuFx(dt);tcSync();
  render();ctx.putImageData(img,0,0);if(G&&G.stairT>0){ctx.fillStyle=`rgba(0,0,0,${Math.min(1,G.stairT/.3)})`;ctx.fillRect(0,0,cv.width,cv.height)}if(G&&G.drinkT>0&&PERKS[G.drinkK]){const c=PERKS[G.drinkK].col;ctx.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${(Math.min(1,G.drinkT/.6)*.18).toFixed(3)})`;ctx.fillRect(0,0,cv.width,cv.height)}FX.draw(dt)}catch(e){console.error(e)}}
 function loop(now){frame(now,true);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
