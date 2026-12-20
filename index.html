@@ -551,7 +551,7 @@ const MAPS=[{id:'nacht',name:'Ferma Blestemata',disp:'Ferma Blestemată',w:48,h:
  tiles:[[25,20,8],[28,20,8]],drop:28,sep:27,
  stairs:[{a:[24,20],b:[29,20],ea:[30.5,20.5,0],eb:[23.5,20.5,Math.PI]}],floors:[[0,26,'PARTER'],[26,99,'ETAJUL 1']],
  starts:[{x:8,y:20.5},{x:6,y:21.5},{x:10,y:21.5},{x:8,y:22.5}],startA:-1.5708,bosses:'m2'}];
-const BUILD='2026-12-21d';
+const BUILD='2026-12-21e';
 const mapDef=id=>MAPS.find(m=>m.id===id)||MAPS[0];
 /* drink machines: [perk, wall x, wall y, face] — the machine sits in the wall like a wallbuy */
 const PERKPOS={nacht:[['suflu',17,25,'N'],['iute',24,23,'W'],['urs',30,5,'S'],['pas',26,25,'N'],['foc',43,23,'W'],['dublu',32,13,'E']],
@@ -651,7 +651,7 @@ async function loadArt(){if(!hasArt())return;loadSnd();const L=[];
  for(const c of CHARS)for(const k of FACEK)L.push(loadImg(`img/face/${c.id}/${k}.webp`).then(im=>{if(im)(AS.face[c.id]=AS.face[c.id]||{})[k]=im}));
  for(const k of['f','s','t'])L.push(loadImg(`img/box/${k}.webp`).then(im=>{if(im)AS.box[k]=im}));
  for(const k of['f','s'])L.push(loadImg(`img/pap/${k}.webp`).then(im=>{if(im)AS.pap[k]=im}));
- for(const id of WIDS)L.push(loadImg(`img/ws/${id}.webp`).then(im=>{if(im)AS.ws[id]=im}));
+ for(const id of WIDS.filter(k=>!['bar','dbl','pzs'].includes(k)))L.push(loadImg(`img/ws/${id}.webp`).then(im=>{if(im)AS.ws[id]=im}));
  L.push(loadImg('img/ui/bar.webp').then(im=>{if(im)AS.ui.bar=im}));
  L.push(loadImg('img/ui/menu.webp').then(im=>{if(im){AS.ui.menu=im;menuBg()}}));
  for(const c of CHARS)L.push(loadImg(`img/ui/menu_${c.id}.webp?v=3`).then(im=>{if(im){AS.ui['m_'+c.id]=im;menuBg()}}));
@@ -660,7 +660,7 @@ async function loadArt(){if(!hasArt())return;loadSnd();const L=[];
  for(const k in LAMPH)L.push(loadImg(`img/props/lamp_${k}.webp`).then(im=>{if(im)AS.lamp[k]=im}));
  for(const k of['wood','crate','hay','steel','mattress','drawers','books','jars','morgue','mside','steeltop','cloth'])L.push(loadImg(`img/mat/${k}.webp`).then(im=>{if(im)AS.mat[k]=im}));
  for(const m of MAPS)if(m.art){const a=m.art;AS.mt[a]={};AS.mz[a]=[];AS.mb[a]=[];
-  for(const k of['brick','plas','fence','deb','door','fc','fw','fd','ceil','stairs','roof'])L.push(loadImg(`img/${a}/t/${k}.webp`).then(im=>{if(im)AS.mt[a][k]=im}));
+  for(const k of['brick','plas','fence','deb','door','fc','fw','fd','ceil','stairs','roof'].filter(k=>!(a==='m2'&&['fence','fw','fd'].includes(k))))L.push(loadImg(`img/${a}/t/${k}.webp`).then(im=>{if(im)AS.mt[a][k]=im}));
   for(let v=0;v<3;v++)L.push(Promise.all([1,2,3,4].map(i=>loadImg(`img/${a}/z/${v}/${i}.webp`))).then(r=>{if(r.every(Boolean))AS.mz[a][v]=r}));
   for(let b=0;b<5;b++)L.push(Promise.all([1,2,3].map(i=>loadImg(`img/${a}/boss/${b}/${i}.webp`))).then(r=>{if(r.every(Boolean))AS.mb[a][b]=r}))}
  await Promise.all(L);buildTex();showRank();for(const id of['m1911','kar'])ensureW(id)}
